@@ -19,9 +19,15 @@
   "type": "commonjs",
   "main": "scripts/node.js",
   "scripts": {
+    "start": "node scripts/node.js",
     "test": "mocha"
   },
   "dependencies": {
-    "@fabric/core": "FabricLabs/fabric#feature/v0.1.0-RC1"
+    "@fabric/core": "FabricLabs/fabric#feature/v0.1.0-RC1",
+    "@fabric/http": "FabricLabs/fabric-http#feature/v0.1.0-RC1",
+    "@fabric/hub": "FabricLabs/hub.fabric.pub#feature/sensemaker",
+    "ecpair": "2.1.0",
+    "express": "4.22.1",
+    "lodash.merge": "4.6.2"
   }
 }

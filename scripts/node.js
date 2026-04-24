@@ -1,38 +1,29 @@
 #!/usr/bin/env node
-(function () {
-  var STORAGE_KEY = "crazyworld-lang";
-  var body = document.body;
-  var btnEn = document.getElementById("lang-en");
-  var btnRu = document.getElementById("lang-ru");
+'use strict';
 
-  function setLang(lang) {
-    if (lang !== "en" && lang !== "ru") lang = "en";
-    body.classList.remove("lang-en", "lang-ru");
-    body.classList.add("lang-" + lang);
-    document.documentElement.lang = lang;
-    if (btnEn) btnEn.setAttribute("aria-pressed", lang === "en" ? "true" : "false");
-    if (btnRu) btnRu.setAttribute("aria-pressed", lang === "ru" ? "true" : "false");
-    try {
-      localStorage.setItem(STORAGE_KEY, lang);
-    } catch (_) {}
-  }
+const path = require('path');
 
-  function initLang() {
-    var saved = null;
-    try {
-      saved = localStorage.getItem(STORAGE_KEY);
-    } catch (_) {}
-    if (saved === "en" || saved === "ru") {
-      setLang(saved);
-      return;
-    }
-    var nav = navigator.language || "";
-    if (nav.toLowerCase().startsWith("ru")) setLang("ru");
-    else setLang("en");
-  }
+const projectRoot = path.join(__dirname, '..');
 
-  if (btnEn) btnEn.addEventListener("click", function () { setLang("en"); });
-  if (btnRu) btnRu.addEventListener("click", function () { setLang("ru"); });
+process.env.FABRIC_HUB_APP_ROOT = process.env.FABRIC_HUB_APP_ROOT || projectRoot;
+process.env.FABRIC_HUB_USER_DATA = process.env.FABRIC_HUB_USER_DATA || projectRoot;
+process.env.FABRIC_BITCOIN_ENABLE = process.env.FABRIC_BITCOIN_ENABLE || 'false';
 
-  initLang();
-})();
+if (!process.env.PORT) process.env.PORT = '3040';
+if (!process.env.FABRIC_PORT) process.env.FABRIC_PORT = '18777';
+
+const WebsiteService = require('../services/website.js');
+
+async function main () {
+  const hub = new WebsiteService();
+  await hub.start();
+  const link = hub.http && typeof hub.http.link === 'string'
+    ? hub.http.link
+    : `http://localhost:${hub.settings && hub.settings.http ? hub.settings.http.port : 3040}`;
+  console.log('Hub (baseline) with portfolio UI at ' + link + '  (GET /health)');
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
